@@ -18,7 +18,7 @@ function executeCommand(command: string): string {
   console.log('Executing command:', command)
 
   try {
-    const output = execSync(command, { encoding: 'utf-8' })
+    const output = execSync(command, { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 })
     return output.trim()
   } catch (error) {
     if (error instanceof Error) {
