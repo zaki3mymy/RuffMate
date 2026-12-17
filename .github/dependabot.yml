@@ -1,0 +1,33 @@
+# Dependabot のバージョンアップデート（新しいバージョンが出たら更新 PR を作る）
+#
+# PR のタイトル（コミットメッセージ）は commit-message で Conventional Commits の形に固定する。
+#   本番の依存関係: chore(deps): bump ...
+#   開発用の依存関係: chore(deps-dev): bump ...
+version: 2
+updates:
+  # GitHub Actions（SHA で固定したアクションも、SHA とバージョンのコメントを更新する）
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
+      include: "scope"
+
+  # npm の依存関係（package.json / package-lock.json）
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      # マイナー・パッチは1つの PR にまとめる（メジャーは個別の PR）
+      npm-minor-and-patch:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
+      include: "scope"
