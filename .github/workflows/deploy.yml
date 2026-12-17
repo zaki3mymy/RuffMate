@@ -12,10 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # Node 24 bundles npm 11, matching the npm version Dependabot uses to
           # generate package-lock.json (npm 10 rejects those lock files in `npm ci`).
@@ -35,7 +35,7 @@ jobs:
         run: npm run build
 
       - name: Deploy to zaki3mymy.github.io
-        uses: peaceiris/actions-gh-pages@4f9cc6602d3f66b9c108549d475ec49e8ef4d45e # v4.0.0
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           deploy_key: ${{ secrets.ACTIONS_DEPLOY_KEY }}
           external_repository: zaki3mymy/zaki3mymy.github.io
