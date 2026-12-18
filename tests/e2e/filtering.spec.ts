@@ -1,20 +1,42 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+// 検索バーの横の「表示中 / 全体 件」を読み取る
+async function readCounts(
+  page: Page
+): Promise<{ visible: number; total: number } | null> {
+  const text = await page.getByRole('status').textContent()
+  const match = text?.match(/(\d+) \/ (\d+)/)
+  return match
+    ? { visible: parseInt(match[1]), total: parseInt(match[2]) }
+    : null
+}
+
+// 表示中の件数（フィルタは debounce されるので、変わるまで待つ）
+function visibleCount(page: Page) {
+  return expect.poll(async () => (await readCounts(page))?.visible)
+}
 
 test.describe('RuffMate Filtering Functionality', () => {
+  let totalCount: number
+
   test.beforeEach(async ({ page }) => {
-    await page.goto('/')
+    await page.goto('./')
+    // client:load の React の Island がハイドレートされてから操作する
+    // （ハイドレート前の入力やクリックは反映されない）
+    await expect(page.locator('astro-island[client="load"][ssr]')).toHaveCount(
+      0
+    )
+    totalCount = await page.locator('.rule-item').count()
   })
 
   test('ページロード時に全てのルールが表示される', async ({ page }) => {
-    // ルール要素が存在することを確認
-    const ruleItems = page.locator('.rule-item')
-    const count = await ruleItems.count()
-
-    // 936ルールが全て表示されていることを確認
-    expect(count).toBeGreaterThan(900)
+    // 全ルールが表示されていることを確認
+    expect(totalCount).toBeGreaterThan(900)
 
     // 結果カウントが表示されることを確認
-    await expect(page.getByRole('status')).toContainText(`${count} / ${count}`)
+    await expect(page.getByRole('status')).toContainText(
+      `${totalCount} / ${totalCount}`
+    )
   })
 
   test('検索キーワードでルールが絞り込まれる', async ({ page }) => {
@@ -23,21 +45,10 @@ test.describe('RuffMate Filtering Functionality', () => {
     // "import"で検索
     await searchInput.fill('import')
 
-    // 結果が更新されるのを待つ
-    await page.waitForTimeout(400) // debounce (300ms) + 少し余裕
-
-    // 結果カウントが更新されていることを確認
-    const resultText = await page.getByRole('status').textContent()
-    expect(resultText).toMatch(/\d+ \/ \d+ 件/)
-
-    // 全ルール数より少ないことを確認（絞り込まれている）
-    const match = resultText?.match(/(\d+) \/ (\d+)/)
-    if (match) {
-      const visibleCount = parseInt(match[1])
-      const totalCount = parseInt(match[2])
-      expect(visibleCount).toBeLessThan(totalCount)
-      expect(visibleCount).toBeGreaterThan(0)
-    }
+    // 全ルール数より少なく、0件ではない（絞り込まれている）ことを確認
+    await visibleCount(page).toBeLessThan(totalCount)
+    await visibleCount(page).toBeGreaterThan(0)
+    await expect(page.getByRole('status')).toHaveText(/\d+ \/ \d+ 件/)
   })
 
   test('×ボタンで検索キーワードがクリアされる', async ({ page }) => {
@@ -45,7 +56,7 @@ test.describe('RuffMate Filtering Functionality', () => {
 
     // 検索キーワードを入力
     await searchInput.fill('import')
-    await page.waitForTimeout(400)
+    await visibleCount(page).toBeLessThan(totalCount)
 
     // ×ボタンが表示されることを確認
     const clearButton = page.getByRole('button', { name: '検索をクリア' })
@@ -58,13 +69,7 @@ test.describe('RuffMate Filtering Functionality', () => {
     await expect(searchInput).toHaveValue('')
 
     // 全ルールが再表示されることを確認
-    const resultText = await page.getByRole('status').textContent()
-    const match = resultText?.match(/(\d+) \/ (\d+)/)
-    if (match) {
-      const visibleCount = parseInt(match[1])
-      const totalCount = parseInt(match[2])
-      expect(visibleCount).toBe(totalCount)
-    }
+    await visibleCount(page).toBe(totalCount)
   })
 
   test('カテゴリフィルタでルールが絞り込まれる', async ({ page }) => {
@@ -78,18 +83,9 @@ test.describe('RuffMate Filtering Functionality', () => {
     // カテゴリ "E" を選択
     await page.locator('label').filter({ hasText: /^E$/ }).click()
 
-    // 結果が更新されるのを待つ
-    await page.waitForTimeout(400)
-
     // 結果カウントが更新され、絞り込まれていることを確認
-    const resultText = await page.getByRole('status').textContent()
-    const match = resultText?.match(/(\d+) \/ (\d+)/)
-    if (match) {
-      const visibleCount = parseInt(match[1])
-      const totalCount = parseInt(match[2])
-      expect(visibleCount).toBeLessThan(totalCount)
-      expect(visibleCount).toBeGreaterThan(0)
-    }
+    await visibleCount(page).toBeLessThan(totalCount)
+    await visibleCount(page).toBeGreaterThan(0)
 
     // カテゴリボタンにバッジが表示されることを確認
     await expect(categoryButton).toContainText('1')
@@ -108,18 +104,9 @@ test.describe('RuffMate Filtering Functionality', () => {
     // ステータス "Preview" を選択
     await page.locator('label').filter({ hasText: 'Preview' }).click()
 
-    // 結果が更新されるのを待つ
-    await page.waitForTimeout(400)
-
     // 結果カウントが更新され、絞り込まれていることを確認
-    const resultText = await page.getByRole('status').textContent()
-    const match = resultText?.match(/(\d+) \/ (\d+)/)
-    if (match) {
-      const visibleCount = parseInt(match[1])
-      const totalCount = parseInt(match[2])
-      expect(visibleCount).toBeLessThan(totalCount)
-      expect(visibleCount).toBeGreaterThan(0)
-    }
+    await visibleCount(page).toBeLessThan(totalCount)
+    await visibleCount(page).toBeGreaterThan(0)
 
     // ステータスボタンにバッジが表示されることを確認
     await expect(statusButton).toContainText('1')
@@ -132,25 +119,16 @@ test.describe('RuffMate Filtering Functionality', () => {
     const categoryButton = page.getByRole('button', { name: 'カテゴリ' })
     await categoryButton.click()
     await page.locator('label').filter({ hasText: /^F$/ }).click()
-    await page.waitForTimeout(400)
+    await visibleCount(page).toBeLessThan(totalCount)
 
     // カテゴリFのみの結果カウントを取得
-    const categoryOnlyText = await page.getByRole('status').textContent()
-    const categoryOnlyMatch = categoryOnlyText?.match(/(\d+) \/ (\d+)/)
-    const categoryOnlyCount = categoryOnlyMatch
-      ? parseInt(categoryOnlyMatch[1])
-      : 0
+    const categoryOnlyCount = (await readCounts(page))?.visible ?? 0
 
     // 検索キーワードを追加
     await searchInput.fill('import')
-    await page.waitForTimeout(400)
 
     // 結果がさらに絞り込まれることを確認
-    const combinedText = await page.getByRole('status').textContent()
-    const combinedMatch = combinedText?.match(/(\d+) \/ (\d+)/)
-    const combinedCount = combinedMatch ? parseInt(combinedMatch[1]) : 0
-
-    expect(combinedCount).toBeLessThanOrEqual(categoryOnlyCount)
+    await visibleCount(page).toBeLessThan(categoryOnlyCount)
   })
 
   test('クリアボタンでカテゴリとステータスがクリアされる（検索キーワードは保持）', async ({
@@ -160,7 +138,8 @@ test.describe('RuffMate Filtering Functionality', () => {
 
     // 検索キーワードを入力
     await searchInput.fill('import')
-    await page.waitForTimeout(400)
+    await visibleCount(page).toBeLessThan(totalCount)
+    const searchOnlyCount = (await readCounts(page))?.visible ?? 0
 
     // カテゴリフィルタを設定
     const categoryButton = page.getByRole('button', { name: 'カテゴリ' })
@@ -168,18 +147,18 @@ test.describe('RuffMate Filtering Functionality', () => {
     await page.locator('label').filter({ hasText: /^E$/ }).click()
 
     // クリアボタンが表示されることを確認
-    const clearButton = page.getByRole('button', { name: 'クリア' })
+    const clearButton = page.getByRole('button', { name: 'フィルタをクリア' })
     await expect(clearButton).toBeVisible()
 
     // クリアボタンをクリック
     await clearButton.click()
-    await page.waitForTimeout(400)
 
     // 検索キーワードは保持されていることを確認
     await expect(searchInput).toHaveValue('import')
 
-    // カテゴリフィルタがクリアされていることを確認
+    // カテゴリフィルタがクリアされ、検索キーワードだけの結果に戻ることを確認
     await expect(categoryButton).not.toContainText('1')
+    await visibleCount(page).toBe(searchOnlyCount)
 
     // クリアボタンが非表示になることを確認
     await expect(clearButton).not.toBeVisible()
@@ -205,23 +184,18 @@ test.describe('RuffMate Filtering Functionality', () => {
   test('検索結果のカウント表示が正確', async ({ page }) => {
     const searchInput = page.getByRole('textbox', { name: 'ルールを検索' })
 
-    // まず全ルール数を取得
-    const initialText = await page.getByRole('status').textContent()
-    const initialMatch = initialText?.match(/(\d+) \/ (\d+)/)
-    const totalCount = initialMatch ? parseInt(initialMatch[2]) : 0
-
     // 検索して結果を確認
     await searchInput.fill('unused')
-    await page.waitForTimeout(400)
-
-    const resultText = await page.getByRole('status').textContent()
-    expect(resultText).toMatch(/\d+ \/ \d+ 件/)
+    await visibleCount(page).toBeLessThan(totalCount)
+    await expect(page.getByRole('status')).toHaveText(/\d+ \/ \d+ 件/)
 
     // 結果カウントの合計が変わっていないことを確認
-    const match = resultText?.match(/(\d+) \/ (\d+)/)
-    if (match) {
-      expect(parseInt(match[2])).toBe(totalCount)
-    }
+    expect((await readCounts(page))?.total).toBe(totalCount)
+
+    // 表示中の件数が、実際に表示されているルール数と一致することを確認
+    await expect(page.locator('.rule-item:visible')).toHaveCount(
+      (await readCounts(page))?.visible ?? -1
+    )
   })
 
   test('存在しないキーワードで検索すると0件になる', async ({ page }) => {
@@ -229,10 +203,8 @@ test.describe('RuffMate Filtering Functionality', () => {
 
     // 存在しないキーワードで検索
     await searchInput.fill('xyzabc123nonexistent')
-    await page.waitForTimeout(400)
 
     // 0件であることを確認
-    const resultText = await page.getByRole('status').textContent()
-    expect(resultText).toMatch(/0 \/ \d+ 件/)
+    await expect(page.getByRole('status')).toHaveText(/^0 \/ \d+ 件/)
   })
 })

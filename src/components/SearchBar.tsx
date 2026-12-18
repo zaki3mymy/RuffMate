@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { type FilterResult } from '../utils/filterRules'
+import { filterRules, type FilterResult } from '../utils/filterRules'
 import { filterState } from '../utils/filterState'
 
 export default function SearchBar() {
@@ -16,8 +16,22 @@ export default function SearchBar() {
     }
 
     window.addEventListener('filter-complete', handleFilterComplete)
-    return () =>
+
+    // 絞り込む前から件数を表示するため、現在の条件で一度フィルタを適用して件数を通知させる。
+    // ハイドレートはルールの一覧を読み込み終わる前に起きることがあるので、読み込み後に数える
+    const showInitialCount = () => filterRules(filterState.getCriteria())
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', showInitialCount, {
+        once: true,
+      })
+    } else {
+      showInitialCount()
+    }
+
+    return () => {
       window.removeEventListener('filter-complete', handleFilterComplete)
+      document.removeEventListener('DOMContentLoaded', showInitialCount)
+    }
   }, [])
 
   useEffect(() => {
