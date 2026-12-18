@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test.describe('RuffMate Filtering Functionality', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/')
+    await page.goto('./')
   })
 
   test('ページロード時に全てのルールが表示される', async ({ page }) => {
