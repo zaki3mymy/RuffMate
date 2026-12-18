@@ -30,3 +30,22 @@ jobs:
 
       - name: Unit tests
         run: npm run test:run
+
+  # Dependabot の PR が自動でマージしてよいもの（メジャーアップデートを含まないなど）なら、
+  # GitHub の auto-merge を予約する。マージは必須チェック（build）がそろってから GitHub が行う。
+  # build が失敗したときも、予約の解除のために動かす
+  auto-merge:
+    name: Auto-merge
+    if: always() && github.event_name == 'pull_request'
+    needs: [build]
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: zaki3mymy/actions/.github/workflows/auto-merge.yml@main
+    with:
+      checks-result: ${{ needs.build.result }}
+      # Terraform は使っていないので、plan はスキップ扱いにする
+      terraform-plan-result: skipped
+    secrets:
+      AUTO_MERGE_APP_CLIENT_ID: ${{ secrets.AUTO_MERGE_APP_CLIENT_ID }}
+      AUTO_MERGE_APP_PRIVATE_KEY: ${{ secrets.AUTO_MERGE_APP_PRIVATE_KEY }}
