@@ -24,6 +24,14 @@ updates:
     schedule:
       interval: "weekly"
     groups:
+      # React 本体と型定義は互いのバージョンを要求し合うので、メジャーも含めて1つの PR にまとめる。
+      # 依存関係は最初に条件が合ったグループに入るので、npm-minor-and-patch より前に置く
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
       # マイナー・パッチは1つの PR にまとめる（メジャーは個別の PR）
       npm-minor-and-patch:
         update-types: ["minor", "patch"]
