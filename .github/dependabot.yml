@@ -32,6 +32,12 @@ updates:
           - "react-dom"
           - "@types/react"
           - "@types/react-dom"
+      # @vitest/ui は同じバージョンの vitest を、jest-dom は対応するメジャーの vitest を要求するので、まとめて上げる
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "@testing-library/jest-dom"
       # マイナー・パッチは1つの PR にまとめる（メジャーは個別の PR）
       npm-minor-and-patch:
         update-types: ["minor", "patch"]
