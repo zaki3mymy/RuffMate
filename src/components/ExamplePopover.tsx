@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter'
-import python from 'react-syntax-highlighter/dist/cjs/languages/prism/python'
-import { oneDark } from 'react-syntax-highlighter/dist/cjs/styles/prism'
+import python from 'react-syntax-highlighter/dist/esm/languages/prism/python'
+import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 
 interface ExamplePopoverProps {
   example: string

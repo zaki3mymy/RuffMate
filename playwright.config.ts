@@ -24,8 +24,8 @@ export default defineConfig({
   reporter: 'html',
 
   use: {
-    // ベースURL（Astroのプレビューサーバー）
-    baseURL: 'http://localhost:4321',
+    // ベースURL（Astroのプレビューサーバー。astro.config.mjs の base に合わせる）
+    baseURL: 'http://localhost:4321/RuffMate/',
 
     // スクリーンショット設定
     screenshot: 'only-on-failure',
@@ -48,7 +48,7 @@ export default defineConfig({
   // Webサーバーの起動設定
   webServer: {
     command: 'npm run preview',
-    url: 'http://localhost:4321',
+    url: 'http://localhost:4321/RuffMate/',
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,
   },
