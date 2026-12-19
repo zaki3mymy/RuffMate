@@ -25,22 +25,16 @@ beforeEach(() => {
     }
   })()
 
-  // グローバルに設定
-  global.localStorage = localStorageMock as Storage
-  // windowオブジェクト全体を上書きせず、localStorageだけを設定
-  if (typeof window !== 'undefined') {
-    Object.defineProperty(window, 'localStorage', {
-      value: localStorageMock,
-      writable: true,
-    })
-  }
+  // Vitest 5 では localStorage が getter のみになり直接代入できないので、stubGlobal で差し替える
+  vi.stubGlobal('localStorage', localStorageMock)
 
   // ruleSettingsStoreのキャッシュをクリア
   ruleSettingsStore.clearAll()
 })
 
 afterEach(() => {
-  global.localStorage.clear()
+  localStorage.clear()
+  vi.unstubAllGlobals()
   ruleSettingsStore.clearAll()
   vi.clearAllMocks()
 })
