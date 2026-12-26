@@ -25,7 +25,9 @@ function executeCommand(command: string): string {
     return output.trim()
   } catch (error) {
     if (error instanceof Error) {
-      throw new Error(`Command execution failed: ${error.message}`)
+      throw new Error(`Command execution failed: ${error.message}`, {
+        cause: error,
+      })
     }
     throw error
   }
