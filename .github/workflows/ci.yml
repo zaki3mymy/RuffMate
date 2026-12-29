@@ -80,7 +80,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: zaki3mymy/actions/.github/workflows/auto-merge.yml@main
+    uses: zaki3mymy/actions/.github/workflows/dependabot-auto-merge.yml@main
     with:
       checks-result: ${{ (needs.build.result == 'success' && needs.e2e.result == 'success') && 'success' || 'failure' }}
       # Terraform は使っていないので、plan はスキップ扱いにする
