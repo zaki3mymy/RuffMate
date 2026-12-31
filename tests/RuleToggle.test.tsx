@@ -4,7 +4,7 @@ import RuleToggle from '../src/components/RuleToggle'
 // Note: React 18 + jsdom + @testing-library/react の組み合わせで
 // 複雑な統合テストを実行すると互換性の問題が発生するため、
 // このファイルではコンポーネントの基本的な構造のみを検証します。
-// 実際の機能テストは src/utils/ruleSettings.test.ts で行っています。
+// 実際の機能テストは tests/ruleSettings.test.ts で行っています。
 
 describe('RuleToggle', () => {
   it('コンポーネントが正しくエクスポートされている', () => {

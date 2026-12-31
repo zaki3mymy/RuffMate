@@ -142,7 +142,7 @@ describe('debounce', () => {
     // すぐには呼ばれない
     expect(func).not.toHaveBeenCalled()
 
-    // 100ms待つ
+    // debounce の 100ms より長く待つ
     await new Promise((resolve) => setTimeout(resolve, 150))
 
     // 最後の呼び出しのみ実行される
