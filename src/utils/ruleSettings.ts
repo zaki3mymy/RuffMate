@@ -1,4 +1,3 @@
-// グローバルな設定ストア
 interface RuleSettingData {
   enabled: boolean
   comment?: string
@@ -24,12 +23,10 @@ class RuleSettingsStore {
 
   // 同期取得（キャッシュ + localStorage）
   getSyncWithStorage(ruleCode: string): RuleSettingData {
-    // キャッシュにあれば即座に返す
     if (this.cache.has(ruleCode)) {
       return this.cache.get(ruleCode)!
     }
 
-    // localStorageから同期で読み込み
     if (typeof window !== 'undefined') {
       try {
         const stored = localStorage.getItem(`rule-${ruleCode}`)
@@ -43,7 +40,6 @@ class RuleSettingsStore {
       }
     }
 
-    // デフォルト値を返してキャッシュに保存
     const defaultValue = { enabled: true }
     this.cache.set(ruleCode, defaultValue)
     return defaultValue
@@ -51,16 +47,13 @@ class RuleSettingsStore {
 
   // 非同期読み込み（キューに追加してバッチ処理）
   async load(ruleCode: string, callback: LoadCallback): Promise<void> {
-    // 既にキャッシュにあれば即座にコールバック
     if (this.cache.has(ruleCode)) {
       callback(this.cache.get(ruleCode)!)
       return
     }
 
-    // キューに追加
     this.loadQueue.push({ ruleCode, callback })
 
-    // バッチ処理開始
     if (!this.isProcessing) {
       this.processBatch()
     }
@@ -74,11 +67,9 @@ class RuleSettingsStore {
 
     this.isProcessing = true
 
-    // 次のフレームで処理
     requestAnimationFrame(() => {
       const batch = this.loadQueue.splice(0, this.BATCH_SIZE)
 
-      // バッチ内の全てのルールをlocalStorageから読み込み
       for (const { ruleCode, callback } of batch) {
         let data: RuleSettingData
 
@@ -129,7 +120,6 @@ class RuleSettingsStore {
 
     if (typeof window !== 'undefined') {
       try {
-        // localStorage から全ての rule-* キーを削除
         const keysToDelete = Object.keys(localStorage).filter((key) =>
           key.startsWith('rule-')
         )
@@ -141,5 +131,4 @@ class RuleSettingsStore {
   }
 }
 
-// グローバルインスタンス
 export const ruleSettingsStore = new RuleSettingsStore()

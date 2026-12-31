@@ -1,28 +1,23 @@
-// フィルタ条件の型定義
 export interface FilterCriteria {
   searchTerm: string
   categories: string[]
   statuses: string[]
 }
 
-// フィルタ結果の型定義
 export interface FilterResult {
   visibleCount: number
   totalCount: number
 }
 
-// DOM要素がフィルタ条件にマッチするかチェック
 function matchesCriteria(item: HTMLElement, criteria: FilterCriteria): boolean {
   const { searchTerm, categories, statuses } = criteria
 
-  // 検索キーワードのチェック
   if (searchTerm) {
     const name = item.dataset.ruleName || ''
     const summary = item.dataset.ruleSummary || ''
     const code = item.dataset.ruleCode || ''
     const term = searchTerm.toLowerCase()
 
-    // code, name, summaryのいずれかに検索キーワードが含まれているか
     if (
       !name.includes(term) &&
       !summary.includes(term) &&
@@ -32,7 +27,6 @@ function matchesCriteria(item: HTMLElement, criteria: FilterCriteria): boolean {
     }
   }
 
-  // カテゴリフィルタのチェック
   if (categories.length > 0) {
     const category = item.dataset.ruleCategory || ''
     if (!categories.includes(category)) {
@@ -40,7 +34,6 @@ function matchesCriteria(item: HTMLElement, criteria: FilterCriteria): boolean {
     }
   }
 
-  // ステータスフィルタのチェック
   if (statuses.length > 0) {
     const status = item.dataset.ruleStatus || ''
     if (!statuses.includes(status)) {
@@ -51,7 +44,6 @@ function matchesCriteria(item: HTMLElement, criteria: FilterCriteria): boolean {
   return true
 }
 
-// DOM操作でルールをフィルタリング
 export function filterRules(criteria: FilterCriteria): void {
   const items = document.querySelectorAll<HTMLElement>('.rule-item')
   let visibleCount = 0
@@ -62,7 +54,6 @@ export function filterRules(criteria: FilterCriteria): void {
     if (matches) visibleCount++
   })
 
-  // カスタムイベントで結果を通知
   const result: FilterResult = {
     visibleCount,
     totalCount: items.length,
@@ -75,7 +66,6 @@ export function filterRules(criteria: FilterCriteria): void {
   )
 }
 
-// debounce関数: 連続した呼び出しを遅延させる
 export function debounce<F extends (arg: FilterCriteria) => void>(
   func: F,
   wait: number
@@ -88,5 +78,4 @@ export function debounce<F extends (arg: FilterCriteria) => void>(
   }
 }
 
-// debounce付きのfilterRules（300ms遅延）
 export const debouncedFilter = debounce(filterRules, 300)

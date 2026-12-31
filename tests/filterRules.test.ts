@@ -3,19 +3,16 @@ import { filterRules, debounce } from '../src/utils/filterRules'
 
 describe('filterRules', () => {
   beforeEach(() => {
-    // DOMをリセット
     document.body.innerHTML = ''
   })
 
   it('検索キーワードに一致するルールのみ表示される', () => {
-    // テスト用のDOM要素を作成
     document.body.innerHTML = `
       <div class="rule-item" data-rule-code="E501" data-rule-name="line too long" data-rule-summary="line exceeds maximum length" data-rule-category="E" data-rule-status="stable"></div>
       <div class="rule-item" data-rule-code="F401" data-rule-name="unused import" data-rule-summary="module imported but unused" data-rule-category="F" data-rule-status="stable"></div>
       <div class="rule-item" data-rule-code="W503" data-rule-name="line break before operator" data-rule-summary="line break occurred before operator" data-rule-category="W" data-rule-status="deprecated"></div>
     `
 
-    // "import"で検索
     filterRules({
       searchTerm: 'import',
       categories: [],
@@ -35,7 +32,6 @@ describe('filterRules', () => {
       <div class="rule-item" data-rule-code="W503" data-rule-name="line break before operator" data-rule-summary="line break occurred before operator" data-rule-category="W" data-rule-status="deprecated"></div>
     `
 
-    // カテゴリ"E"でフィルタ
     filterRules({
       searchTerm: '',
       categories: ['E'],
@@ -55,7 +51,6 @@ describe('filterRules', () => {
       <div class="rule-item" data-rule-code="W503" data-rule-name="line break before operator" data-rule-summary="line break occurred before operator" data-rule-category="W" data-rule-status="deprecated"></div>
     `
 
-    // ステータス"deprecated"でフィルタ
     filterRules({
       searchTerm: '',
       categories: [],
@@ -75,7 +70,6 @@ describe('filterRules', () => {
       <div class="rule-item" data-rule-code="F401" data-rule-name="unused import" data-rule-summary="module imported but unused" data-rule-category="F" data-rule-status="stable"></div>
     `
 
-    // カテゴリ"E" AND 検索キーワード"import"
     filterRules({
       searchTerm: 'import',
       categories: ['E'],
@@ -134,18 +128,14 @@ describe('debounce', () => {
     const func = vi.fn()
     const debouncedFunc = debounce(func, 100)
 
-    // 連続で呼び出す
     debouncedFunc({ searchTerm: 'test1', categories: [], statuses: [] })
     debouncedFunc({ searchTerm: 'test2', categories: [], statuses: [] })
     debouncedFunc({ searchTerm: 'test3', categories: [], statuses: [] })
 
-    // すぐには呼ばれない
     expect(func).not.toHaveBeenCalled()
 
-    // 100ms待つ
     await new Promise((resolve) => setTimeout(resolve, 150))
 
-    // 最後の呼び出しのみ実行される
     expect(func).toHaveBeenCalledTimes(1)
     expect(func).toHaveBeenCalledWith({
       searchTerm: 'test3',

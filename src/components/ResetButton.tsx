@@ -28,7 +28,6 @@ export default function ResetButton() {
     setResetStatus('resetting')
 
     try {
-      // 設定をリセット
       ruleSettingsStore.clearAll()
       setResetStatus('success')
 
@@ -39,7 +38,6 @@ export default function ResetButton() {
         })
       )
 
-      // 1.5秒後にモーダルを閉じる
       setTimeout(() => {
         setShowConfirmModal(false)
         setResetStatus('idle')

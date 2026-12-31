@@ -3,7 +3,6 @@ import { ruleSettingsStore } from '../src/utils/ruleSettings'
 
 describe('RuleSettingsStore', () => {
   beforeEach(() => {
-    // 各テストの前にキャッシュをクリア
     ruleSettingsStore.clearAll()
     localStorage.clear()
   })
@@ -23,7 +22,6 @@ describe('RuleSettingsStore', () => {
         })
       })
 
-      // getSyncで取得
       const result = ruleSettingsStore.getSync('E501')
       expect(result).toEqual({ enabled: true })
     })
@@ -47,7 +45,6 @@ describe('RuleSettingsStore', () => {
       const result = ruleSettingsStore.getSyncWithStorage('E501')
       expect(result).toEqual({ enabled: false, comment: 'stored' })
 
-      // キャッシュにも追加されているか確認
       const cached = ruleSettingsStore.getSync('E501')
       expect(cached).toEqual({ enabled: false, comment: 'stored' })
     })
@@ -94,7 +91,6 @@ describe('RuleSettingsStore', () => {
     })
 
     it('localStorageに保存されている場合はその値を返す', async () => {
-      // 事前にlocalStorageに保存
       localStorage.setItem(
         'rule-E501',
         JSON.stringify({ enabled: false, comment: 'テスト除外理由' })
@@ -139,7 +135,6 @@ describe('RuleSettingsStore', () => {
         callback: ReturnType<typeof vi.fn>
       }> = []
 
-      // 100個のルールを並列ロード
       const promises = Array.from({ length: 100 }, (_, i) => {
         const code = `E${i}`
         const callback = vi.fn()
@@ -155,7 +150,6 @@ describe('RuleSettingsStore', () => {
 
       await Promise.all(promises)
 
-      // 全てのコールバックが呼ばれたことを確認
       callbacks.forEach(({ callback }) => {
         expect(callback).toHaveBeenCalledWith({ enabled: true })
       })
@@ -171,19 +165,15 @@ describe('RuleSettingsStore', () => {
     })
 
     it('キャッシュも更新される', async () => {
-      // 保存
       ruleSettingsStore.set('E501', { enabled: false, comment: 'テスト' })
 
-      // getSyncで即座に取得できる
       const result = ruleSettingsStore.getSync('E501')
       expect(result).toEqual({ enabled: false, comment: 'テスト' })
     })
 
     it('保存後にloadを呼んでも正しい値が返る', async () => {
-      // 保存
       ruleSettingsStore.set('E501', { enabled: false, comment: 'テスト' })
 
-      // loadで取得
       const callback = vi.fn()
       await ruleSettingsStore.load('E501', callback)
 
@@ -196,7 +186,6 @@ describe('RuleSettingsStore', () => {
 
   describe('エラーハンドリング', () => {
     it('localStorageの読み込みに失敗した場合はデフォルト値を返す', async () => {
-      // 不正なJSONを保存
       localStorage.setItem('rule-E501', 'invalid json')
 
       const callback = vi.fn()

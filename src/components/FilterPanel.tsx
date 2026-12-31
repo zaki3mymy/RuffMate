@@ -25,7 +25,6 @@ export default function FilterPanel({ categories }: FilterPanelProps) {
   // 外側クリックでドロップダウンを閉じる
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      // カテゴリドロップダウンの外側をクリックした場合
       if (
         categoriesRef.current &&
         !categoriesRef.current.contains(event.target as Node)
@@ -33,7 +32,6 @@ export default function FilterPanel({ categories }: FilterPanelProps) {
         setShowCategories(false)
       }
 
-      // ステータスドロップダウンの外側をクリックした場合
       if (
         statusesRef.current &&
         !statusesRef.current.contains(event.target as Node)
@@ -42,7 +40,6 @@ export default function FilterPanel({ categories }: FilterPanelProps) {
       }
     }
 
-    // ドロップダウンが開いているときのみイベントリスナーを追加
     if (showCategories || showStatuses) {
       document.addEventListener('mousedown', handleClickOutside)
     }
