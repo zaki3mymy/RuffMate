@@ -30,8 +30,10 @@ test.describe('RuffMate Filtering Functionality', () => {
   })
 
   test('ページロード時に全てのルールが表示される', async ({ page }) => {
+    // 全ルールが表示されていることを確認
     expect(totalCount).toBeGreaterThan(900)
 
+    // 結果カウントが表示されることを確認
     await expect(page.getByRole('status')).toContainText(
       `${totalCount} / ${totalCount}`
     )
@@ -40,6 +42,7 @@ test.describe('RuffMate Filtering Functionality', () => {
   test('検索キーワードでルールが絞り込まれる', async ({ page }) => {
     const searchInput = page.getByRole('textbox', { name: 'ルールを検索' })
 
+    // "import"で検索
     await searchInput.fill('import')
 
     // 全ルール数より少なく、0件ではない（絞り込まれている）ことを確認
@@ -51,46 +54,61 @@ test.describe('RuffMate Filtering Functionality', () => {
   test('×ボタンで検索キーワードがクリアされる', async ({ page }) => {
     const searchInput = page.getByRole('textbox', { name: 'ルールを検索' })
 
+    // 検索キーワードを入力
     await searchInput.fill('import')
     await visibleCount(page).toBeLessThan(totalCount)
 
+    // ×ボタンが表示されることを確認
     const clearButton = page.getByRole('button', { name: '検索をクリア' })
     await expect(clearButton).toBeVisible()
 
+    // ×ボタンをクリック
     await clearButton.click()
 
+    // 検索ボックスが空になることを確認
     await expect(searchInput).toHaveValue('')
 
+    // 全ルールが再表示されることを確認
     await visibleCount(page).toBe(totalCount)
   })
 
   test('カテゴリフィルタでルールが絞り込まれる', async ({ page }) => {
+    // カテゴリボタンをクリック
     const categoryButton = page.getByRole('button', { name: 'カテゴリ' })
     await categoryButton.click()
 
+    // ドロップダウンが表示されることを確認
     await expect(page.locator('label').filter({ hasText: /^E$/ })).toBeVisible()
 
+    // カテゴリ "E" を選択
     await page.locator('label').filter({ hasText: /^E$/ }).click()
 
+    // 結果カウントが更新され、絞り込まれていることを確認
     await visibleCount(page).toBeLessThan(totalCount)
     await visibleCount(page).toBeGreaterThan(0)
 
+    // カテゴリボタンにバッジが表示されることを確認
     await expect(categoryButton).toContainText('1')
   })
 
   test('ステータスフィルタでルールが絞り込まれる', async ({ page }) => {
+    // ステータスボタンをクリック
     const statusButton = page.getByRole('button', { name: 'ステータス' })
     await statusButton.click()
 
+    // ドロップダウンが表示されることを確認
     await expect(
       page.locator('label').filter({ hasText: 'Preview' })
     ).toBeVisible()
 
+    // ステータス "Preview" を選択
     await page.locator('label').filter({ hasText: 'Preview' }).click()
 
+    // 結果カウントが更新され、絞り込まれていることを確認
     await visibleCount(page).toBeLessThan(totalCount)
     await visibleCount(page).toBeGreaterThan(0)
 
+    // ステータスボタンにバッジが表示されることを確認
     await expect(statusButton).toContainText('1')
   })
 
@@ -106,8 +124,10 @@ test.describe('RuffMate Filtering Functionality', () => {
     // カテゴリFのみの結果カウントを取得
     const categoryOnlyCount = (await readCounts(page))?.visible ?? 0
 
+    // 検索キーワードを追加
     await searchInput.fill('import')
 
+    // 結果がさらに絞り込まれることを確認
     await visibleCount(page).toBeLessThan(categoryOnlyCount)
   })
 
@@ -116,6 +136,7 @@ test.describe('RuffMate Filtering Functionality', () => {
   }) => {
     const searchInput = page.getByRole('textbox', { name: 'ルールを検索' })
 
+    // 検索キーワードを入力
     await searchInput.fill('import')
     await visibleCount(page).toBeLessThan(totalCount)
     const searchOnlyCount = (await readCounts(page))?.visible ?? 0
@@ -125,9 +146,11 @@ test.describe('RuffMate Filtering Functionality', () => {
     await categoryButton.click()
     await page.locator('label').filter({ hasText: /^E$/ }).click()
 
+    // クリアボタンが表示されることを確認
     const clearButton = page.getByRole('button', { name: 'フィルタをクリア' })
     await expect(clearButton).toBeVisible()
 
+    // クリアボタンをクリック
     await clearButton.click()
 
     // 検索キーワードは保持されていることを確認
@@ -137,6 +160,7 @@ test.describe('RuffMate Filtering Functionality', () => {
     await expect(categoryButton).not.toContainText('1')
     await visibleCount(page).toBe(searchOnlyCount)
 
+    // クリアボタンが非表示になることを確認
     await expect(clearButton).not.toBeVisible()
   })
 
@@ -146,18 +170,21 @@ test.describe('RuffMate Filtering Functionality', () => {
     // カテゴリボタンをクリックしてドロップダウンを開く
     await categoryButton.click()
 
+    // ドロップダウンが表示されることを確認
     const dropdown = page.locator('label').filter({ hasText: /^E$/ })
     await expect(dropdown).toBeVisible()
 
     // ドロップダウンの外側をクリック
     await page.locator('header').click()
 
+    // ドロップダウンが非表示になることを確認
     await expect(dropdown).not.toBeVisible()
   })
 
   test('検索結果のカウント表示が正確', async ({ page }) => {
     const searchInput = page.getByRole('textbox', { name: 'ルールを検索' })
 
+    // 検索して結果を確認
     await searchInput.fill('unused')
     await visibleCount(page).toBeLessThan(totalCount)
     await expect(page.getByRole('status')).toHaveText(/\d+ \/ \d+ 件/)
@@ -174,8 +201,10 @@ test.describe('RuffMate Filtering Functionality', () => {
   test('存在しないキーワードで検索すると0件になる', async ({ page }) => {
     const searchInput = page.getByRole('textbox', { name: 'ルールを検索' })
 
+    // 存在しないキーワードで検索
     await searchInput.fill('xyzabc123nonexistent')
 
+    // 0件であることを確認
     await expect(page.getByRole('status')).toHaveText(/^0 \/ \d+ 件/)
   })
 })

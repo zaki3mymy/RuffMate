@@ -2,6 +2,7 @@ import { beforeEach, afterEach, vi } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { ruleSettingsStore } from '../src/utils/ruleSettings'
 
+// localStorageのモックを各テストの前に設定
 beforeEach(() => {
   const localStorageMock = (() => {
     let store: Record<string, string> = {}
@@ -27,6 +28,7 @@ beforeEach(() => {
   // Vitest 5 では localStorage が getter のみになり直接代入できないので、stubGlobal で差し替える
   vi.stubGlobal('localStorage', localStorageMock)
 
+  // ruleSettingsStoreのキャッシュをクリア
   ruleSettingsStore.clearAll()
 })
 

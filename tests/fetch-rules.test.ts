@@ -19,6 +19,7 @@ describe('fetch-rules', () => {
   let sampleMarkdown: string
 
   beforeEach(() => {
+    // サンプルMarkdownを読み込み
     sampleMarkdown = readFileSync(FIXTURE_PATH, 'utf-8')
   })
 
@@ -34,15 +35,18 @@ describe('fetch-rules', () => {
     it('複数のルールをパースしてルール数が正しいこと', () => {
       const result = parseRules(sampleMarkdown)
 
+      // 基本的な構造チェック
       expect(result).toHaveProperty('version')
       expect(result).toHaveProperty('rules')
       expect(Array.isArray(result.rules)).toBe(true)
 
+      // バージョン情報チェック
       expect(result.version).toHaveProperty('version')
       expect(result.version).toHaveProperty('fetchedAt')
       expect(typeof result.version.version).toBe('string')
       expect(typeof result.version.fetchedAt).toBe('string')
 
+      // ルール数チェック
       expect(result.rules.length).toBe(6)
       // stable: 2, removed: 1, preview: 1, deprecated: 2
       expect(result.rules.filter((r) => r.status == 'stable').length).toBe(2)
@@ -83,7 +87,9 @@ describe('fetch-rules', () => {
       const result = parseRules(md)
 
       // verify
+      // ルールが1つだけ
       expect(result.rules.length).toBe(1)
+      // フィールドのチェック
       const rule = result.rules[0]
       expect(rule.code).toBe('SAM001')
       expect(rule.name).toBe('sample-rule')
@@ -132,7 +138,9 @@ describe('fetch-rules', () => {
       const result = parseRules(md)
 
       // verify
+      // ルールが1つだけ
       expect(result.rules.length).toBe(1)
+      // フィールドのチェック
       const rule = result.rules[0]
       expect(rule.code).toBe('SAM001')
       expect(rule.name).toBe('sample-rule')
@@ -183,7 +191,9 @@ describe('fetch-rules', () => {
       const result = parseRules(md)
 
       // verify
+      // ルールが1つだけ
       expect(result.rules.length).toBe(1)
+      // フィールドのチェック
       const rule = result.rules[0]
       expect(rule.code).toBe('SAM001')
       expect(rule.name).toBe('sample-rule')
@@ -234,7 +244,9 @@ describe('fetch-rules', () => {
       const result = parseRules(md)
 
       // verify
+      // ルールが1つだけ
       expect(result.rules.length).toBe(1)
+      // フィールドのチェック
       const rule = result.rules[0]
       expect(rule.code).toBe('SAM001')
       expect(rule.name).toBe('sample-rule')
@@ -284,7 +296,9 @@ describe('fetch-rules', () => {
       const result = parseRules(md)
 
       // verify
+      // ルールが1つだけ
       expect(result.rules.length).toBe(1)
+      // フィールドのチェック
       const rule = result.rules[0]
       expect(rule.code).toBe('SAM001')
       expect(rule.name).toBe('sample-rule')
@@ -322,15 +336,19 @@ describe('fetch-rules', () => {
         ],
       }
 
+      // ファイルを保存
       saveToFile(testData, TEST_OUTPUT_PATH)
 
+      // ファイルが存在することを確認
       expect(existsSync(TEST_OUTPUT_PATH)).toBe(true)
 
+      // ファイル内容を読み込んで確認
       const savedContent = readFileSync(TEST_OUTPUT_PATH, 'utf-8')
       const savedData = JSON.parse(savedContent)
 
       expect(savedData).toEqual(testData)
 
+      // クリーンアップ
       if (existsSync(TEST_OUTPUT_PATH)) {
         unlinkSync(TEST_OUTPUT_PATH)
       }
