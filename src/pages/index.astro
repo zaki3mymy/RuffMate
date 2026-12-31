@@ -13,6 +13,7 @@ const rulesData = (await import('../data/rules.json').then(
 )) as RulesData
 const { rules, version } = rulesData
 
+// カテゴリ一覧を抽出（重複を除いてソート）
 const uniqueCategories = [...new Set(rules.map((r) => r.categoryCode))].sort()
 ---
 

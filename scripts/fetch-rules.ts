@@ -11,6 +11,9 @@ const OUTPUT_PATH = join(__dirname, '../src/data/rules.json')
 
 type RuleStatus = 'stable' | 'preview' | 'deprecated' | 'removed'
 
+/**
+ * CLIコマンドを実行して出力を取得
+ */
 function executeCommand(command: string): string {
   console.log('Executing command:', command)
 
@@ -30,6 +33,9 @@ function executeCommand(command: string): string {
   }
 }
 
+/**
+ * CLIからRuffバージョンを取得
+ */
 function getRuffVersion(): RuffVersion {
   const output = executeCommand('uvx ruff --version')
 
@@ -43,6 +49,9 @@ function getRuffVersion(): RuffVersion {
   }
 }
 
+/**
+ * Markdownテキストから指定セクションの内容を抽出
+ */
 function extractSection(
   markdown: string,
   sectionTitle: string
@@ -52,6 +61,9 @@ function extractSection(
   return match ? match[1].trim() : undefined
 }
 
+/**
+ * ルールの状態を推測する
+ */
 function _guessStatus(block: string): RuleStatus {
   // preview?
   if (block.match(/.*`--preview`.*/)) {
@@ -72,6 +84,9 @@ function _guessStatus(block: string): RuleStatus {
   }
 }
 
+/**
+ * CLIからのMarkdown出力をパースしてルール一覧を抽出
+ */
 function parseRules(markdown: string): RulesData {
   console.log('Parsing Markdown output from CLI...')
 
@@ -84,6 +99,7 @@ function parseRules(markdown: string): RulesData {
   for (const block of ruleBlocks) {
     if (!block.trim()) continue
 
+    // ルールコードと名前を抽出
     const headerMatch = block.match(/^#\s+(.+?)\s+\(([A-Z0-9]+)\)/)
     if (!headerMatch) continue
 
@@ -98,13 +114,17 @@ function parseRules(markdown: string): RulesData {
     // カテゴリコードはルールコードのアルファベット部分
     const categoryCode = code.match(/^([A-Z]+)/)?.[1] || code
 
+    // "What it does" セクションから概要を取得
     const whatItDoes = extractSection(block, 'What it does')
     const summary = whatItDoes || ''
 
+    // "Why is this bad?" セクションを取得
     const whyBad = extractSection(block, 'Why is this bad\\?')
 
+    // "Example" セクションを取得
     const example = extractSection(block, 'Example')
 
+    // ドキュメントURLを生成
     const documentUrl = `https://docs.astral.sh/ruff/rules/${name}/`
 
     const status: RuleStatus = _guessStatus(block)
@@ -137,6 +157,9 @@ function parseRules(markdown: string): RulesData {
   }
 }
 
+/**
+ * JSONデータをファイルに保存
+ */
 function saveToFile(data: RulesData, outputPath: string): void {
   const outputDir = dirname(outputPath)
   mkdirSync(outputDir, { recursive: true })
@@ -145,6 +168,9 @@ function saveToFile(data: RulesData, outputPath: string): void {
   console.log(`Successfully wrote rules to ${outputPath}`)
 }
 
+/**
+ * メイン処理
+ */
 function main(): void {
   try {
     console.log('Fetching rules from Ruff CLI...')

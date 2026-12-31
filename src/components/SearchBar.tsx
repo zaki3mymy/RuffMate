@@ -36,6 +36,7 @@ export default function SearchBar() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // スラッシュキーが押された場合
       if (e.key === '/') {
         // すでにinputやtextarea要素にフォーカスがある場合は無視
         const activeElement = document.activeElement
@@ -46,6 +47,7 @@ export default function SearchBar() {
           return
         }
 
+        // 検索ボックスにフォーカス
         e.preventDefault() // デフォルトの '/' 入力を防ぐ
         inputRef.current?.focus()
       }
