@@ -19,10 +19,3 @@ export interface RulesData {
   version: RuffVersion
   rules: RuffRule[]
 }
-
-export interface RuleSettings {
-  [ruleCode: string]: {
-    enabled: boolean
-    comment?: string
-  }
-}
